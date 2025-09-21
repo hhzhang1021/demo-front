@@ -1,0 +1,67 @@
+{
+  "charts": [
+    {
+      "id": "page1-table1",
+      "title": "产品信息表",
+      "page": "页面1",
+      "path": "/page1",
+      "keywords": ["产品", "名称", "价格", "类别", "商品", "产品信息"]
+    },
+    {
+      "id": "page1-table2",
+      "title": "员工信息表",
+      "page": "页面1",
+      "path": "/page1",
+      "keywords": ["员工", "部门", "薪资", "工资", "人事", "员工信息"]
+    },
+    {
+      "id": "page1-table3",
+      "title": "订单信息表",
+      "page": "页面1",
+      "path": "/page1",
+      "keywords": ["订单", "客户", "金额", "销售", "订单信息"]
+    },
+    {
+      "id": "page2-chart1",
+      "title": "月度销售额",
+      "page": "页面2",
+      "path": "/page2",
+      "keywords": ["销售额", "月度", "销售", "收入", "月销售额", "销量"]
+    },
+    {
+      "id": "page2-chart2",
+      "title": "部门人数统计",
+      "page": "页面2",
+      "path": "/page2",
+      "keywords": ["部门", "人数", "员工数", "人事", "部门统计"]
+    },
+    {
+      "id": "page2-chart3",
+      "title": "产品类别销量",
+      "page": "页面2",
+      "path": "/page2",
+      "keywords": ["产品类别", "销量", "销售", "产品销售", "类别销量"]
+    },
+    {
+      "id": "page3-chart1",
+      "title": "网站访问量趋势",
+      "page": "页面3",
+      "path": "/page3",
+      "keywords": ["网站", "访问量", "趋势", "访客", "流量", "访问趋势"]
+    },
+    {
+      "id": "page3-chart2",
+      "title": "用户活跃度",
+      "page": "页面3",
+      "path": "/page3",
+      "keywords": ["用户", "活跃度", "活跃", "用户行为", "用户参与"]
+    },
+    {
+      "id": "page3-chart3",
+      "title": "收入增长趋势",
+      "page": "页面3",
+      "path": "/page3",
+      "keywords": ["收入", "增长", "趋势", "营收", "收入趋势", "财务"]
+    }
+  ]
+}

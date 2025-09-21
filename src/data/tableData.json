@@ -1,0 +1,23 @@
+{
+  "table1": [
+    { "id": 1, "name": "产品A", "price": 100, "category": "电子" },
+    { "id": 2, "name": "产品B", "price": 200, "category": "服装" },
+    { "id": 3, "name": "产品C", "price": 150, "category": "家居" },
+    { "id": 4, "name": "产品D", "price": 300, "category": "电子" },
+    { "id": 5, "name": "产品E", "price": 250, "category": "食品" }
+  ],
+  "table2": [
+    { "id": 1, "employee": "张三", "department": "技术部", "salary": 8000 },
+    { "id": 2, "employee": "李四", "department": "销售部", "salary": 7000 },
+    { "id": 3, "employee": "王五", "department": "市场部", "salary": 7500 },
+    { "id": 4, "employee": "赵六", "department": "人事部", "salary": 6500 },
+    { "id": 5, "employee": "钱七", "department": "财务部", "salary": 8500 }
+  ],
+  "table3": [
+    { "id": 1, "order": "订单001", "customer": "客户甲", "amount": 1200 },
+    { "id": 2, "order": "订单002", "customer": "客户乙", "amount": 2500 },
+    { "id": 3, "order": "订单003", "customer": "客户丙", "amount": 1800 },
+    { "id": 4, "order": "订单004", "customer": "客户丁", "amount": 3200 },
+    { "id": 5, "order": "订单005", "customer": "客户戊", "amount": 2100 }
+  ]
+}

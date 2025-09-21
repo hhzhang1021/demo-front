@@ -1,0 +1,33 @@
+{
+  "chart1": {
+    "title": "月度销售额",
+    "data": [
+      { "month": "1月", "sales": 12000 },
+      { "month": "2月", "sales": 15000 },
+      { "month": "3月", "sales": 18000 },
+      { "month": "4月", "sales": 14000 },
+      { "month": "5月", "sales": 22000 },
+      { "month": "6月", "sales": 25000 }
+    ]
+  },
+  "chart2": {
+    "title": "部门人数统计",
+    "data": [
+      { "department": "技术部", "count": 25 },
+      { "department": "销售部", "count": 30 },
+      { "department": "市场部", "count": 15 },
+      { "department": "人事部", "count": 8 },
+      { "department": "财务部", "count": 12 }
+    ]
+  },
+  "chart3": {
+    "title": "产品类别销量",
+    "data": [
+      { "category": "电子产品", "sales": 450 },
+      { "category": "服装", "sales": 320 },
+      { "category": "家居用品", "sales": 280 },
+      { "category": "食品", "sales": 410 },
+      { "category": "图书", "sales": 190 }
+    ]
+  }
+}

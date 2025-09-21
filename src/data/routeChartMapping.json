@@ -1,0 +1,28 @@
+{
+  "/": [
+    { "id": "page1-table1", "title": "页面1-产品信息表", "page": "页面1" },
+    { "id": "page1-table2", "title": "页面1-员工信息表", "page": "页面1" },
+    { "id": "page1-table3", "title": "页面1-订单信息表", "page": "页面1" },
+    { "id": "page2-chart1", "title": "页面2-月度销售额", "page": "页面2" },
+    { "id": "page2-chart2", "title": "页面2-部门人数统计", "page": "页面2" },
+    { "id": "page2-chart3", "title": "页面2-产品类别销量", "page": "页面2" },
+    { "id": "page3-chart1", "title": "页面3-网站访问量趋势", "page": "页面3" },
+    { "id": "page3-chart2", "title": "页面3-用户活跃度", "page": "页面3" },
+    { "id": "page3-chart3", "title": "页面3-收入增长趋势", "page": "页面3" }
+  ],
+  "/page1": [
+    { "id": "page1-table1", "title": "页面1-产品信息表", "page": "页面1" },
+    { "id": "page1-table2", "title": "页面1-员工信息表", "page": "页面1" },
+    { "id": "page1-table3", "title": "页面1-订单信息表", "page": "页面1" }
+  ],
+  "/page2": [
+    { "id": "page2-chart1", "title": "页面2-月度销售额", "page": "页面2" },
+    { "id": "page2-chart2", "title": "页面2-部门人数统计", "page": "页面2" },
+    { "id": "page2-chart3", "title": "页面2-产品类别销量", "page": "页面2" }
+  ],
+  "/page3": [
+    { "id": "page3-chart1", "title": "页面3-网站访问量趋势", "page": "页面3" },
+    { "id": "page3-chart2", "title": "页面3-用户活跃度", "page": "页面3" },
+    { "id": "page3-chart3", "title": "页面3-收入增长趋势", "page": "页面3" }
+  ]
+}
