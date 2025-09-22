@@ -50,15 +50,44 @@
 </template>
 
 <script>
-import tableData from '../data/tableData.json'
+import axios from 'axios'
 
 export default {
   name: 'Page1',
   data() {
     return {
-      tableData1: tableData.table1,
-      tableData2: tableData.table2,
-      tableData3: tableData.table3
+      tableData1: [],
+      tableData2: [],
+      tableData3: []
+    }
+  },
+  async mounted() {
+    await this.loadData()
+  },
+  methods: {
+    async loadData() {
+      try {
+        const [res1, res2, res3] = await Promise.all([
+          axios.get('/api/page1/table1'),
+          axios.get('/api/page1/table2'),
+          axios.get('/api/page1/table3')
+        ])
+        
+        if (res1.data.code === 200) {
+          this.tableData1 = res1.data.data
+        }
+        
+        if (res2.data.code === 200) {
+          this.tableData2 = res2.data.data
+        }
+        
+        if (res3.data.code === 200) {
+          this.tableData3 = res3.data.data
+        }
+      } catch (error) {
+        console.error('获取表格数据失败:', error)
+        this.$message.error('获取表格数据失败')
+      }
     }
   }
 }

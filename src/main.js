@@ -3,16 +3,17 @@ import App from './App.vue'
 import router from './router'
 import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
+import axios from 'axios'
 
-// 引入Chart.js
-import Chart from 'chart.js'
+// 配置axios基础URL
+axios.defaults.baseURL = 'http://localhost:10749'
 
-Vue.use(ElementUI)
+// 将axios添加到Vue原型中，以便在组件中使用
+Vue.prototype.$axios = axios
 
 Vue.config.productionTip = false
 
-// 将Chart.js挂载到Vue原型上，方便全局使用
-Vue.prototype.Chart = Chart
+Vue.use(ElementUI)
 
 new Vue({
   router,

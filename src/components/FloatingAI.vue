@@ -66,7 +66,8 @@
               </el-table>
             </div>
             <div v-else>
-              {{ message.content }}
+              <div v-if="message.type === 'received'" v-html="formatMessage(message.content)"></div>
+              <div v-else v-html="formatMessage(message.content)"></div>
             </div>
           </div>
         </div>
@@ -82,7 +83,8 @@
             :class="['message', message.type]"
           >
             <div class="message-content">
-              {{ message.content }}
+              <div v-if="message.type === 'received'" v-html="formatMessage(message.content)"></div>
+              <div v-else v-html="formatMessage(message.content)"></div>
             </div>
           </div>
         </div>
@@ -107,9 +109,9 @@
               >
                 <el-option
                   v-for="chart in currentRouteCharts"
-                  :key="chart.id"
-                  :label="chart.title"
-                  :value="chart.id"
+                  :key="chart.identifiers"
+                  :label="chart.identifiers"
+                  :value="chart.identifiers"
                 ></el-option>
               </el-select>
             </div>
@@ -198,7 +200,9 @@
 </template>
 
 <script>
+import axios from 'axios'
 import routeChartMapping from '../data/routeChartMapping.json'
+import MarkdownIt from 'markdown-it'
 
 export default {
   name: 'FloatingAI',
@@ -232,6 +236,7 @@ export default {
       startBottom: 0,
       startRight: 0,
       currentMode: '智能问答',
+      md: new MarkdownIt()
     }
   },
   computed: {
@@ -261,6 +266,12 @@ export default {
       });
     },
     
+    // 格式化消息内容，使用Markdown渲染
+    formatMessage(content) {
+      if (typeof content !== 'string') return content;
+      return this.md.render(content);
+    },
+    
     sendMessage() {
       if (!this.inputMessage.trim()) return
 
@@ -272,6 +283,7 @@ export default {
 
       // 处理特定查询
       const userMessage = this.inputMessage.toLowerCase()
+      const originalMessage = this.inputMessage
       this.inputMessage = ''
 
       // 检查是否是位置查询
@@ -280,68 +292,38 @@ export default {
         return
       }
 
-      // 普通回复
-      setTimeout(() => {
-        let reply = '感谢您的消息！作为智能数据分析助手，我可以帮您解答问题、分析数据并提供业务洞察。请问您希望了解哪方面的内容？'
-
-        if (userMessage.includes('你好') || userMessage.includes('您好')) {
-          reply = '您好！很高兴为您服务。我是您的智能数据分析助手，可以帮您解答问题、分析数据并提供业务洞察。请问有什么我可以帮您的吗？'
-        } else if (userMessage.includes('数据')) {
-          reply = '关于数据分析，我可以帮您分析各种类型的数据，并提供可视化图表和业务洞察。您可以通过"数据分析"功能选择图表进行分析，或者直接向我提问。'
-        } else if (userMessage.includes('帮助')) {
-          reply = '我是您的智能数据分析助手，可以帮助您：\n1. 解答业务相关问题\n2. 分析数据并提供洞察\n3. 定位图表位置\n4. 协助进行数据可视化\n\n您可以直接向我提问，或者点击"数据分析"按钮选择图表进行分析。'
-        } else if (userMessage.includes('谢谢') || userMessage.includes('感谢')) {
-          reply = '不客气！如果您还有其他问题，随时可以问我。我会尽力为您提供帮助。'
+      // 调用后端AI接口
+      this.callAIInterface(originalMessage)
+    },
+    
+    // 调用后端AI接口
+    async callAIInterface(message) {
+      try {
+        const response = await axios.post('/api/ai/chat', {
+          message: message
+        })
+        
+        if (response.data.code === 200) {
+          this.messages.push({
+            type: 'received',
+            content: response.data.data
+          })
+        } else {
+          this.messages.push({
+            type: 'received',
+            content: '抱歉，AI服务暂时不可用，请稍后再试。'
+          })
         }
-
+      } catch (error) {
+        console.error('调用AI接口失败:', error)
         this.messages.push({
           type: 'received',
-          content: reply
+          content: '抱歉，AI服务调用失败，请稍后再试。'
         })
-        
-        // 滚动到最新消息
-        this.scrollToBottom();
-      }, 500)
-    },
-    
-    handleLocationQuery(query) {
-      // 处理位置查询
-      const charts = [
-        { title: '产品信息表', location: '页面1', path: '/page1' },
-        { title: '员工信息表', location: '页面1', path: '/page1' },
-        { title: '订单信息表', location: '页面1', path: '/page1' },
-        { title: '月度销售额', location: '页面2', path: '/page2' },
-        { title: '部门人数统计', location: '页面2', path: '/page2' },
-        { title: '产品类别销量', location: '页面2', path: '/page2' },
-        { title: '网站访问量趋势', location: '页面3', path: '/page3' },
-        { title: '用户活跃度', location: '页面3', path: '/page3' },
-        { title: '收入增长趋势', location: '页面3', path: '/page3' }
-      ]
-
-      // 简单的模糊匹配
-      const results = charts.filter(chart =>
-        chart.title.includes(query.replace('在哪', '').replace('在哪里', '').replace('位置', '').trim()) ||
-        query.includes(chart.title)
-      )
-
-      setTimeout(() => {
-        this.messages.push({
-          type: 'received',
-          content: {
-            type: 'location-result',
-            results: results.length > 0 ? results : [{ title: '未找到匹配的图表', location: '请尝试其他关键词', path: '/' }]
-          }
-        })
-        
-        // 滚动到最新消息
-        this.scrollToBottom();
-      }, 500)
-    },
-    
-    goToChart(path) {
-      // 跳转到指定页面
-      this.$router.push(path)
-      this.toggleExpand()
+      }
+      
+      // 滚动到最新消息
+      this.scrollToBottom()
     },
 
     // 开始拖动
@@ -454,14 +436,6 @@ export default {
           this.aiHeight = Math.max(300, this.startHeight - deltaY)
           this.aiBottom = this.startBottom
           break
-        case 'right':
-          // 右侧边框调整
-          this.aiWidth = Math.max(300, this.startWidth + deltaX)
-          break
-        case 'bottom':
-          // 底部边框调整
-          this.aiHeight = Math.max(300, this.startHeight + deltaY)
-          break
         case 'left':
           // 左侧边框调整：保持右侧位置不变
           this.aiWidth = Math.max(300, this.startWidth - deltaX)
@@ -508,7 +482,10 @@ export default {
     
     // 发送数据分析问题
     sendAnalysisQuestion() {
-      if (!this.analysisInputMessage.trim()) return;
+      if (!this.analysisInputMessage.trim()) {
+        this.$message.warning('请输入问题后再发送');
+        return;
+      }
       
       // 添加用户消息到分析消息列表
       this.analysisMessages.push({
@@ -519,28 +496,73 @@ export default {
       const userQuestion = this.analysisInputMessage;
       this.analysisInputMessage = '';
       
-      // 模拟回复
-      setTimeout(() => {
-        let reply = '我已经收到您的问题，正在分析所选图表的数据。';
+      // 调用后端AI接口进行数据分析
+      this.callAIAnalysisWithData(userQuestion);
+    },
+    
+    // 调用AI进行数据分析（新方法）
+    async callAIAnalysisWithData(question) {
+      try {
+        // 获取选中的图表ID列表
+        const identifiers = this.selectedCharts;
+        //弹窗显示选中的图标ID列表
+        console.log('选中的图表ID列表:', identifiers);
+        const response = await axios.post('/api/ai/chat-with-data', {
+          message: question,
+          identifiers: identifiers
+        })
         
-        if (this.selectedCharts.length === 0) {
-          reply = '请先选择要分析的图表，然后提出相关问题。';
-        } else if (userQuestion.includes('趋势') || userQuestion.includes('变化')) {
-          reply = `根据您选择的图表，我观察到整体呈现上升趋势。具体来说，数据显示在过去一段时间内稳步增长。`;
-        } else if (userQuestion.includes('最大') || userQuestion.includes('最高')) {
-          reply = `在您选择的图表中，最高值出现在相关数据中，具体数值为XX。`;
-        } else if (userQuestion.includes('最小') || userQuestion.includes('最低')) {
-          reply = `在您选择的图表中，最低值出现在相关数据中，具体数值为XX。`;
+        if (response.data.code === 200) {
+          this.analysisMessages.push({
+            type: 'received',
+            content: response.data.data
+          })
+        } else {
+          this.analysisMessages.push({
+            type: 'received',
+            content: '抱歉，AI数据分析服务暂时不可用，请稍后再试。'
+          })
         }
-        
+      } catch (error) {
+        console.error('调用AI数据分析接口失败:', error)
         this.analysisMessages.push({
           type: 'received',
-          content: reply
-        });
+          content: '抱歉，AI数据分析服务调用失败，请稍后再试。'
+        })
+      }
+      
+      // 滚动到最新消息
+      this.scrollToBottom()
+    },
+    
+    // 调用AI进行数据分析（保留原有方法，但不再使用）
+    async callAIAnalysis(message) {
+      try {
+        const response = await axios.post('/api/ai/chat', {
+          message: message
+        })
         
-        // 滚动到最新消息
-        this.scrollToBottom();
-      }, 500);
+        if (response.data.code === 200) {
+          this.analysisMessages.push({
+            type: 'received',
+            content: response.data.data
+          })
+        } else {
+          this.analysisMessages.push({
+            type: 'received',
+            content: '抱歉，AI数据分析服务暂时不可用，请稍后再试。'
+          })
+        }
+      } catch (error) {
+        console.error('调用AI数据分析接口失败:', error)
+        this.analysisMessages.push({
+          type: 'received',
+          content: '抱歉，AI数据分析服务调用失败，请稍后再试。'
+        })
+      }
+      
+      // 滚动到最新消息
+      this.scrollToBottom()
     }
   },
 
@@ -565,7 +587,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 .floating-ball {
   position: fixed;
   bottom: 50px;
@@ -642,7 +664,7 @@ export default {
 }
 
 .message {
-  margin-bottom: 15px;
+  margin-bottom: 8px;
 }
 
 .message.sent {
@@ -655,9 +677,10 @@ export default {
 
 .message-content {
   display: inline-block;
-  padding: 10px;
+  padding: 5px;
   border-radius: 5px;
   max-width: 80%;
+  word-wrap: break-word;
 }
 
 .message.sent .message-content {
@@ -668,6 +691,99 @@ export default {
 .message.received .message-content {
   background-color: #f0f0f0;
   color: #333;
+}
+
+.message-content :deep(h1),
+.message-content :deep(h2),
+.message-content :deep(h3) {
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+.message-content :deep(h1) {
+  font-size: 1.5em;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 5px;
+}
+
+.message-content :deep(h2) {
+  font-size: 1.3em;
+}
+
+.message-content :deep(h3) {
+  font-size: 1.1em;
+}
+
+.message-content :deep(p) {
+  margin: 4px 0;
+  line-height: 1.5;
+}
+
+.message-content :deep(strong) {
+  font-weight: bold;
+}
+
+.message-content :deep(em) {
+  font-style: italic;
+}
+
+.message-content :deep(ul),
+.message-content :deep(ol) {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+
+.message-content :deep(li) {
+  margin: 5px 0;
+}
+
+.message-content :deep(table) {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.message-content :deep(th),
+.message-content :deep(td) {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.message-content :deep(th) {
+  background-color: #f5f5f5;
+  font-weight: bold;
+}
+
+.message-content :deep(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+.message-content :deep(code) {
+  background-color: #f5f5f5;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: monospace;
+}
+
+.message-content :deep(pre) {
+  background-color: #f5f5f5;
+  padding: 10px;
+  border-radius: 5px;
+  overflow-x: auto;
+}
+
+.message-content :deep(pre code) {
+  background-color: transparent;
+  padding: 0;
+}
+
+.message-content :deep(blockquote) {
+  border-left: 4px solid #ddd;
+  padding: 0 15px;
+  margin: 10px 0;
+  color: #666;
 }
 
 .el-collapse-item__content {
